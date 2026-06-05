@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestionnaire de Tâches - Sitirath</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #0a0a14; color: white; padding: 30px; }
+h1 { font-size: 28px; font-weight: 800; background: linear-gradient(90deg, #f472b6, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; }
+.subtitle { color: rgba(255,255,255,0.4); font-size: 14px; margin-bottom: 30px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+.stat { background: #13131f; border: 1px solid rgba(255,255,255,0.05); border-radius: 15px; padding: 20px; text-align: center; }
+.stat .label { color: rgba(255,255,255,0.4); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+.stat .value { font-size: 28px; font-weight: 800; }
+.pink { color: #f472b6; }
+.blue { color: #818cf8; }
+.green { color: #4ade80; }
+.yellow { color: #fbbf24; }
+.form-card { background: #13131f; border: 1px solid rgba(255,255,255,0.05); border-radius: 15px; padding: 25px; margin-bottom: 30px; }
+.form-card h2 { font-size: 16px; margin-bottom: 20px; }
+.form-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+input, select { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 12px 15px; color: white; font-size: 14px; width: 100%; outline: none; }
+input::placeholder { color: rgba(255,255,255,0.3); }
+select option { background: #13131f; }
+.btn-add { background: linear-gradient(90deg, #f472b6, #818cf8); border: none; color: white; padding: 12px 30px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; }
+.filters { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); padding: 8px 20px; border-radius: 50px; font-size: 13px; cursor: pointer; }
+.filter-btn.active { background: linear-gradient(90deg, #f472b6, #818cf8); border: none; color: white; }
+.tasks-list { display: flex; flex-direction: column; gap: 10px; }
+.task-card { background: #13131f; border: 1px solid rgba(255,255,255,0.05); border-radius: 15px; padding: 20px; display: flex; align-items: center; gap: 15px; transition: all 0.3s; }
+.task-card.done { opacity: 0.5; }
+.task-card.done .task-title { text-decoration: line-through; }
+.checkbox { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.checkbox.checked { background: linear-gradient(90deg, #4ade80, #818cf8); border: none; }
+.task-info { flex: 1; }
+.task-title { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.task-meta { display: flex; gap: 10px; align-items: center; }
+.priority { padding: 3px 10px; border-radius: 50px; font-size: 11px; font-weight: 600; }
+.priority.haute { background: rgba(248,113,113,0.1); color: #f87171; }
+.priority.moyenne { background: rgba(251,191,36,0.1); color: #fbbf24; }
+.priority.basse { background: rgba(74,222,128,0.1); color: #4ade80; }
+.category { padding: 3px 10px; border-radius: 50px; font-size: 11px; background: rgba(129,140,248,0.1); color: #818cf8; }
+.due-date { font-size: 12px; color: rgba(255,255,255,0.4); }
+.btn-delete { background: rgba(248,113,113,0.1); border: none; color: #f87171; padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+.empty { text-align: center; padding: 40px; color: rgba(255,255,255,0.3); background: #13131f; border-radius: 15px; }
+</style>
+</head>
+<body>
+<h1>✅ Gestionnaire de Tâches</h1>
+<p class="subtitle">Organisez vos missions freelance et tâches quotidiennes</p>
+
+<div class="stats">
+  <div class="stat">
+    <div class="label">Total</div>
+    <div class="value blue" id="total">0</div>
+  </div>
+  <div class="stat">
+    <div class="label">À faire</div>
+    <div class="value pink" id="todo">0</div>
+  </div>
+  <div class="stat">
+    <div class="label">Terminées</div>
+    <div class="value green" id="done">0</div>
+  </div>
+  <div class="stat">
+    <div class="label">Urgentes</div>
+    <div class="value yellow" id="urgent">0</div>
+  </div>
+</div>
+
+<div class="form-card">
+  <h2>➕ Ajouter une tâche</h2>
+  <div class="form-grid">
+    <input type="text" id="title" placeholder="Description de la tâche" />
+    <select id="priority">
+      <option value="">Priorité</option>
+      <option value="haute">🔴 Haute</option>
+      <option value="moyenne">🟡 Moyenne</option>
+      <option value="basse">🟢 Basse</option>
+    </select>
+    <select id="category">
+      <option value="">Catégorie</option>
+      <option value="Fiverr">Fiverr</option>
+      <option value="Upwork">Upwork</option>
+      <option value="Epitech">Epitech</option>
+      <option value="Personnel">Personnel</option>
+    </select>
+    <input type="date" id="due" />
+  </div>
+  <button class="btn-add" onclick="addTask()">Ajouter la tâche</button>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filter('all', this)">Toutes</button>
+  <button class="filter-btn" onclick="filter('todo', this)">À faire</button>
+  <button class="filter-btn" onclick="filter('done', this)">Terminées</button>
+  <button class="filter-btn" onclick="filter('haute', this)">🔴 Urgentes</button>
+  <button class="filter-btn" onclick="filter('Fiverr', this)">Fiverr</button>
+  <button class="filter-btn" onclick="filter('Upwork', this)">Upwork</button>
+  <button class="filter-btn" onclick="filter('Epitech', this)">Epitech</button>
+</div>
+
+<div class="tasks-list" id="tasks-list"></div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+let currentFilter = 'all';
+
+function save() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
+
+function updateStats() {
+  document.getElementById('total').textContent = tasks.length;
+  document.getElementById('todo').textContent = tasks.filter(t => !t.done).length;
+  document.getElementById('done').textContent = tasks.filter(t => t.done).length;
+  document.getElementById('urgent').textContent = tasks.filter(t => t.priority === 'haute' && !t.done).length;
+}
+
+function render() {
+  const list = document.getElementById('tasks-list');
+  let filtered = tasks;
+  if (currentFilter === 'todo') filtered = tasks.filter(t => !t.done);
+  else if (currentFilter === 'done') filtered = tasks.filter(t => t.done);
+  else if (currentFilter === 'haute') filtered = tasks.filter(t => t.priority === 'haute');
+  else if (currentFilter === 'Fiverr') filtered = tasks.filter(t => t.category === 'Fiverr');
+  else if (currentFilter === 'Upwork') filtered = tasks.filter(t => t.category === 'Upwork');
+  else if (currentFilter === 'Epitech') filtered = tasks.filter(t => t.category === 'Epitech');
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty">Aucune tâche ici 😊</div>';
+    updateStats();
+    return;
+  }
+  list.innerHTML = filtered.map((t, i) => `
+    <div class="task-card ${t.done ? 'done' : ''}">
+      <div class="checkbox ${t.done ? 'checked' : ''}" onclick="toggleTask(${tasks.indexOf(t)})">
+        ${t.done ? '✓' : ''}
+      </div>
+      <div class="task-info">
+        <div class="task-title">${t.title}</div>
+        <div class="task-meta">
+          ${t.priority ? `<span class="priority ${t.priority}">${t.priority}</span>` : ''}
+          ${t.category ? `<span class="category">${t.category}</span>` : ''}
+          ${t.due ? `<span class="due-date">📅 ${t.due}</span>` : ''}
+        </div>
+      </div>
+      <button class="btn-delete" onclick="deleteTask(${tasks.indexOf(t)})">Supprimer</button>
+    </div>
+  `).join('');
+  updateStats();
+}
+
+function addTask() {
+  const title = document.getElementById('title').value;
+  const priority = document.getElementById('priority').value;
+  const category = document.getElementById('category').value;
+  const due = document.getElementById('due').value;
+  if (!title) { alert('Écris une tâche !'); return; }
+  tasks.unshift({ title, priority, category, due, done: false });
+  save(); render();
+  document.getElementById('title').value = '';
+  document.getElementById('priority').value = '';
+  document.getElementById('category').value = '';
+  document.getElementById('due').value = '';
+}
+
+function toggleTask(i) { tasks[i].done = !tasks[i].done; save(); render(); }
+function deleteTask(i) { tasks.splice(i, 1); save(); render(); }
+function filter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
